@@ -18,6 +18,8 @@ body{background:radial-gradient(circle at 50% 0,#3a0f2e,#0b0308 70%);color:var(-
 @media(min-width:600px){.phone{height:calc(100dvh - 28px);margin:14px auto;border:3px solid var(--line);border-radius:34px}}
 .stage{position:relative;height:262px;flex:none;overflow:hidden;background:radial-gradient(ellipse at 30% 55%,#ff5a8a 0,#8a1f5c 35%,#2a0a24 75%)}
 .lg{background:rgba(0,0,0,.5);color:#fff;border:1px solid #fff8;border-radius:99px;padding:2px 10px;font:800 12px var(--d)}
+.gm{position:absolute;inset:0;z-index:8;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
+.gm[hidden]{display:none}.gm .ch{margin-top:10px;background:var(--card)}.gm h3{color:var(--gold)}
 .stage:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(10,2,8,.85));pointer-events:none}
 .top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;display:flex;align-items:center;gap:8px;z-index:3}
 .av{width:36px;height:36px;border-radius:50%;background:var(--gold);color:#14060f;display:grid;place-items:center;font:800 14px var(--d);border:2px solid #fff}
@@ -114,9 +116,10 @@ textarea,.inp{width:100%;min-height:72px;margin:6px 0 12px;padding:10px 12px;bor
  <div class="chat" id="chat"></div>
  <div class="pin"><b>Combo Velvet</b><em>299k</em><br><span id="pn">chưa gồm ship</span></div>
 </header>
-<div class="stats"><div>🛒 <b id="od">128</b></div><div>ROAS <b id="rs">2,12</b></div><div class="sp" id="sc">0 điểm</div></div>
+<div class="stats"><div>🛒 <b id="od">128</b></div><div>ROAS <b id="rs">2,12</b></div><div class="sp" id="sc">0 điểm</div><button class="lg" id="gb" data-a="gloss">📖</button></div>
 <div class="prog"><i id="pg"></i></div>
 <main class="sheet" id="app"></main>
+<div class="gm" id="gm" role="dialog" aria-modal="true" hidden></div>
 </div>
 <script>
 let lang='vi',RB=false;try{lang=localStorage.getItem('lr_lang')==='en'?'en':'vi'}catch(e){}
@@ -174,7 +177,7 @@ intro(){return `<section class="card"><p class="dim">Bài mô phỏng nhóm 11</
 <p class="q">Bạn ngồi hậu trường phiên live bán mỹ phẩm, giữ tiền quảng cáo. 5 nhiệm vụ, khoảng 7 phút, rồi xem lộ trình nghề hợp với mình đến đâu.</p>
 <button class="go" data-a="next">Vào hậu trường</button></section>`},
 info(){const i=S.info,F=[['name','Họ và tên *','text','Nguyễn Văn A','name'],['school','Trường / đơn vị đang học *','text','Ví dụ: ĐH Ngoại thương','organization'],['major','Ngành / lớp *','text','Ví dụ: Kinh doanh quốc tế K65','off'],['email','Email (không bắt buộc)','email','ban@email.com','email'],['goal','Vị trí bạn đang hướng tới (không bắt buộc)','text','Ví dụ: Performance Marketing','off']];
-return `<section class="card"><h2>Đăng ký lên sóng</h2><p class="dim">Thông tin này hiện trên báo cáo cuối phiên của bạn.</p>${F.map(f=>`<label class="pre" style="display:block;margin:14px 0 0" for="f-${f[0]}">${f[1]}</label><input class="inp" id="f-${f[0]}" data-f="${f[0]}" type="${f[2]}" placeholder="${f[3]}" value="${esc(i[f[0]])}" autocomplete="${f[4]}">`).join('')}<button class="go" id="ib" data-a="next" ${(i.name||'').trim()&&(i.school||'').trim()&&(i.major||'').trim()?'':'disabled'}>Tiếp tục</button></section>`},
+return `<section class="card"><h2>Đăng ký lên sóng</h2><p class="dim">Thông tin này hiện trên báo cáo cuối phiên của bạn.</p>${F.map(f=>`<label class="pre" style="display:block;margin:14px 0 0" for="f-${f[0]}">${f[1]}</label><input class="inp" id="f-${f[0]}" data-f="${f[0]}" type="${f[2]}" placeholder="${f[3]}" value="${esc(i[f[0]])}" autocomplete="${f[4]}">`).join('')}<p class="dim" style="font-size:13px;margin-top:12px">${!SAVE_URL?'':lang=='en'?'Group 11 saves your details and answers for this class assignment.':'Nhóm 11 lưu thông tin và câu trả lời của bạn để làm bài tập.'}</p><button class="go" id="ib" data-a="next" ${(i.name||'').trim()&&(i.school||'').trim()&&(i.major||'').trim()?'':'disabled'}>Tiếp tục</button></section>`},
 pre(){const p=S.pre,ok=S.lvl&&p.q2!=null&&p.q3!=null&&p.c4&&p.c5;
 return `<section class="card"><h2>Soát âm thanh</h2><p class="dim">5 câu này không tính điểm, chỉ để đo mức hiểu biết ban đầu.</p>
 <p class="pre">Cấp học hiện tại của bạn?</p><div class="chips">${LV.map((l,i)=>`<button class="chip ${S.lvl==l?'on':''}" data-a="lvl" data-v="${i}">${l}</button>`).join('')}</div>
@@ -187,7 +190,7 @@ brief(){return `<section class="card"><h2>Bản tin 14:00</h2><p class="q">Bạn
 <div class="grid"><div class="ch"><span class="dim">Ngân sách cả ngày: 10.000.000đ</span><div class="gauge"><i data-w="70" style="background:var(--gold)"></i></div><span class="dim">Đã tiêu 7.000.000đ (70%). Còn 3.000.000đ.</span></div>
 <div class="ch"><span class="dim">ROAS gộp: </span><b style="font:800 24px var(--d)" id="n2">4,20</b><span class="dim"> (tuần trước 4,20)</span>${gauge('g1',2.12)}<span class="dim">Hòa vốn: chi 1 đồng thu ít nhất 2,5 đồng, tức tổng doanh thu cả ngày tối thiểu 25.000.000đ. Hiện mới thu 14.850.000đ.</span></div></div>
 <div class="ai"><span>🤖</span><div><b>Gợi ý tự động</b><br>Quảng cáo trên TikTok Shop đang có tỷ lệ bấm vào xem tăng cao (3,8%), hãy tăng thêm 30% tiền quảng cáo để kéo thêm người xem.</div></div>
-<h3 style="font:800 19px var(--d);margin-top:16px">Bảng số liệu</h3><p class="dim">Mỗi chỉ số hiển thị: hôm nay (đậm) và tuần trước (mờ).</p><div class="grid">${chs()}</div>
+<button class="go alt" data-a="gloss">📖 ${lang=='en'?'What do CTR, CPC, CVR, CPA, ROAS mean?':'CTR, CPC, CVR, CPA, ROAS là gì?'}</button><h3 style="font:800 19px var(--d);margin-top:16px">Bảng số liệu</h3><p class="dim">Mỗi chỉ số hiển thị: hôm nay (đậm) và tuần trước (mờ).</p><div class="grid">${chs()}</div>
 <button class="go" data-a="next">Xử lý ngay</button></section>`},
 budget(){const done=S.lock.budget;return `<section class="card"><h2>Nhiệm vụ 4: Chia 3.000.000đ</h2><p class="q">Bạn dành bao nhiêu tiền trong 3.000.000đ còn lại cho TikTok Shop? Phần còn lại chuyển sang Meta. Câu này không tính điểm, nhưng kết quả hiện ngay.</p>${tbl()}
 <input type="range" id="sl" min="0" max="3000000" step="50000" value="${S.t}" ${done?'disabled':''} aria-label="Tiền cho TikTok Shop">
@@ -207,7 +210,7 @@ return `<section class="card" style="text-align:center"><p><b>${esc(S.info.name)
 <p class="dim">Tự đánh giá trước bài: đọc số ${S.pre.c4}/5, phối hợp bộ phận ${S.pre.c5}/5.</p></section>
 <section class="card" style="margin-top:14px"><h2>Lộ trình nghề Performance Marketing</h2><p class="dim">Mốc sáng lên theo điểm của bạn.</p><div class="road">${T.map((t,i)=>`<div class="node ${i<lv?'on':''}" style="transition-delay:${(i*.35).toFixed(2)}s"><h3>${t[0]}</h3><p class="dim">${t[1]}</p></div>`).join('')}</div>
 <p><b>Nên luyện thêm:</b></p><p>${w.length?w.map(x=>`<span class="tag">${x}</span>`).join(''):'<span class="tag">Chưa có điểm yếu rõ rệt, hãy thử số liệu thật</span>'}</p>
-<button class="go" data-a="copy">Sao chép kết quả</button><button class="go alt" data-a="again">Live lại từ đầu</button></section>`}};
+<p id="sv" class="dim" aria-live="polite" style="margin-top:12px"></p><button class="go" data-a="copy">Sao chép kết quả</button><button class="go alt" data-a="again">Live lại từ đầu</button></section>`}};
 function qView(id){const m=MQ[id],sel=S.a[id]||[],done=S.lock[id];
 return `<section class="card"><h2>${m.title}</h2><p class="q">${m.q}</p>${tbl()}<div class="opts">${m.o.map((t,i)=>{let c='opt';if(sel.includes(i))c+=' on';if(done){if(m.ok.includes(i))c+=' good';else if(sel.includes(i))c+=' bad'}return `<button class="${c}" data-a="pick" data-id="${id}" data-i="${i}" ${done?'disabled':''}><b>${'ABCD'[i]}</b><span>${t}</span></button>`}).join('')}</div>
 ${done?`<div class="why ${S.res[id]}"><b>${S.res[id]=='ok'?'Chính xác! +20 điểm':S.res[id]=='part'?'Đúng một phần. +10 điểm':'Chưa đúng. +0 điểm'}</b><br>${m.why}</div><button class="go" data-a="next">Tiếp tục</button>`:`<button class="go" data-a="lock" data-id="${id}" ${sel.length?'':'disabled'}>Chốt đáp án</button>`}</section>`}
@@ -219,7 +222,7 @@ const r=$('#rs'),v=S.lock.budget?roas():2.12;r.textContent=tr(v.toFixed(2).repla
 if(k=='intro'){if(an)count($('#n1'),4.2,2.12,2,2600);else $('#n1').textContent=tr('2,12')}
 if(k=='brief'){if(an)count($('#n2'),4.2,2.12,2,1600);else $('#n2').textContent=tr('2,12');fill()}
 if(k=='budget')upd();
-if(k=='result'&&!an)$('#fs').textContent=S.score;if(k=='result'&&an){const to=S.score,f=$('#fs');let c=0;const iv=setInterval(()=>{c=Math.min(to,c+2);f.textContent=c;if(c>=to)clearInterval(iv)},30);if(to>=50)boom()}}
+if(k=='result'){send();showSave()}if(k=='result'&&!an)$('#fs').textContent=S.score;if(k=='result'&&an){const to=S.score,f=$('#fs');let c=0;const iv=setInterval(()=>{c=Math.min(to,c+2);f.textContent=c;if(c>=to)clearInterval(iv)},30);if(to>=50)boom()}}
 function upd(){const t=+$('#sl').value;S.t=t;const m=3e6-t,rev=14.85e6+t*1.3+m*3.6,r=rev/1e7;
 $('#sp1').style.flex=t||.001;$('#sp2').style.flex=m||.001;$('#sp1').textContent=tr(t>3e5?'TikTok '+fmt(t):'');$('#sp2').textContent=tr(m>3e5?'Meta '+fmt(m):'');
 $('#rv').textContent=tr(fmt(rev)+'đ (ROAS cả ngày '+r.toFixed(2).replace('.',',')+')');$('#g2').dataset.w=Math.min(100,r/5*100);fill();
@@ -227,6 +230,9 @@ if(S.lock.budget)$('#bv').innerHTML=tr(t<=280000?`<b>Giữ được hòa vốn.<
 document.addEventListener('input',e=>{if(e.target.dataset.f){S.info[e.target.dataset.f]=e.target.value;const i=S.info;$('#ib').disabled=!((i.name||'').trim()&&(i.school||'').trim()&&(i.major||'').trim());return}if(e.target.id=='sl')upd();if(e.target.tagName=='TEXTAREA'){S.r[e.target.dataset.k]=e.target.value;const r=S.r;$('#rb').disabled=!(r.r1&&r.r2&&r.r3&&r.r4)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=b.dataset,a=d.a;
 if(a=='next')go(S.step+1);
+else if(a=='gloss'){$('#gm').hidden=false;$('#gm').scrollTop=0}
+else if(a=='gclose')$('#gm').hidden=true;
+else if(a=='resend')send();
 else if(a=='lang'){lang=lang=='en'?'vi':'en';try{localStorage.setItem('lr_lang',lang)}catch(e){}applyStatic();$('#chat').innerHTML='';chat();RB=true;render(false);RB=false}
 else if(a=='lvl'){S.lvl=LV[+d.v];render()}
 else if(a=='pre'){S.pre[d.k]=+d.v;render()}
@@ -236,8 +242,21 @@ else if(a=='lock'){const m=MQ[d.id],s=S.a[d.id],right=s.filter(x=>m.ok.includes(
 const r=(right==m.ok.length&&!wrong)?'ok':(right>0&&!wrong)?'part':'no';S.lock[d.id]=1;S.res[d.id]=r;score(r=='ok'?20:r=='part'?10:0);render();if(r=='ok')boom()}
 else if(a=='lockb'){S.lock.budget=1;render();if(S.t<=280000)boom()}
 else if(a=='copy'){const t=tr(`Live Rescue – Nhóm 11: ${prot(S.info.name)} (${prot(S.info.school)}) – ${S.score}/80 điểm`);navigator.clipboard&&navigator.clipboard.writeText(t);b.textContent=tr('Đã sao chép')}
-else if(a=='again'){Object.assign(S,{step:0,lvl:'',pre:{},a:{},res:{},lock:{},r:{},score:0,t:0,od:128});$('#od').textContent=128;score(0);render(true)}});
-function applyStatic(){document.documentElement.lang=lang;document.title=lang=='en'?'Live Rescue – Save the 2 PM live':'Live Rescue – Cứu phiên live lúc 14:00';$('#lg').textContent=lang=='en'?'VI':'EN';$('#sub').textContent=tr('Sale lớn giữa ngày');$('#pn').textContent=tr('chưa gồm ship');$('#sc').textContent=tr(S.score+' điểm');views()}
+else if(a=='again'){Object.assign(S,{step:0,lvl:'',pre:{},a:{},res:{},lock:{},r:{},score:0,t:0,od:128,sent:null});$('#od').textContent=128;score(0);render(true)}});
+// Dán link Web app của Google Apps Script vào giữa hai dấu nháy để lưu câu trả lời
+const SAVE_URL='';
+const GL=[
+['CTR','Click-Through Rate','Tỷ lệ bấm xem: trong số người nhìn thấy quảng cáo, bao nhiêu phần trăm bấm vào.','Click-through rate: the share of people who saw the ad and clicked it.','CTR = clicks ÷ impressions × 100','1.000 người thấy, 30 người bấm → CTR 3%','1,000 views, 30 clicks → CTR 3%'],
+['CPC','Cost Per Click','Chi phí mỗi lượt bấm: trung bình bạn trả bao nhiêu tiền cho một lần có người bấm.','The average amount you pay for one click.','CPC = ad spend ÷ clicks','Chi 100.000đ, được 50 lượt bấm → CPC 2.000đ','Spend 100,000₫, get 50 clicks → CPC 2,000₫'],
+['CVR','Conversion Rate','Tỷ lệ mua hàng: trong số người đã bấm vào, bao nhiêu phần trăm đặt đơn.','The share of people who clicked and then placed an order.','CVR = orders ÷ clicks × 100','100 người bấm, 2 người mua → CVR 2%','100 clicks, 2 orders → CVR 2%'],
+['CPA','Cost Per Acquisition','Chi phí cho 1 đơn: tốn bao nhiêu tiền quảng cáo để có một đơn hàng.','The ad money needed to get one order.','CPA = ad spend ÷ orders','Chi 500.000đ, được 5 đơn → CPA 100.000đ','Spend 500,000₫, get 5 orders → CPA 100,000₫'],
+['ROAS','Return On Ad Spend','Mức thu/chi: mỗi 1 đồng quảng cáo mang về bao nhiêu đồng doanh thu. ROAS là doanh thu, chưa phải lợi nhuận.','How much revenue each unit of ad money brings back. It measures revenue, not profit.','ROAS = revenue ÷ ad spend','Chi 1 triệu, thu 3 triệu → ROAS 3,0','Spend 1M, earn 3M → ROAS 3.0']];
+function gloss(){const en=lang=='en';$('#gm').innerHTML=`<h2>${en?'Ad terms in plain words':'Giải thích thuật ngữ'}</h2>${GL.map(g=>`<div class="ch"><h3>${g[0]} · ${g[1]}</h3><p>${en?g[3]:g[2]}</p><p class="n">${g[4]}<br>${en?'Example: '+g[6]:'Ví dụ: '+g[5]}</p></div>`).join('')}<button class="go" data-a="gclose">${en?'Got it, go back':'Đã hiểu, quay lại'}</button>`}
+function showSave(){const e=$('#sv');if(!e)return;const en=lang=='en';e.innerHTML=!SAVE_URL?'':S.sent=='ok'?(en?'✓ Your answers have been sent.':'✓ Đã gửi câu trả lời của bạn.'):S.sent=='fail'?`${en?'Could not send. Check your connection.':'Chưa gửi được. Hãy kiểm tra mạng.'} <button class="chip" data-a="resend">${en?'Retry':'Gửi lại'}</button>`:(en?'Sending...':'Đang gửi...')}
+function send(){if(!SAVE_URL||S.sent=='ok'||S.sent=='wait')return showSave();S.sent='wait';showSave();const L=a=>(a||[]).map(i=>'ABCD'[i]).sort().join('');
+const data={time:new Date().toISOString(),lang,...S.info,level:S.lvl,pre2:'ABC'[S.pre.q2],pre3:['Đúng','Sai'][S.pre.q3],confident:S.pre.c4,teamwork:S.pre.c5,q1:L(S.a.q1),q2:L(S.a.q2),q3:L(S.a.q3),q5:L(S.a.q5),tiktok:S.t,score:S.score,...S.r};
+fetch(SAVE_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(data)}).then(()=>{S.sent='ok';showSave()}).catch(()=>{S.sent='fail';showSave()})}
+function applyStatic(){gloss();$('#gb').textContent=lang=='en'?'📖 Terms':'📖 Thuật ngữ';document.documentElement.lang=lang;document.title=lang=='en'?'Live Rescue – Save the 2 PM live':'Live Rescue – Cứu phiên live lúc 14:00';$('#lg').textContent=lang=='en'?'VI':'EN';$('#sub').textContent=tr('Sale lớn giữa ngày');$('#pn').textContent=tr('chưa gồm ship');$('#sc').textContent=tr(S.score+' điểm');views()}
 applyStatic();chat();render(true);
 </script>
 </body>
