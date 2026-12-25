@@ -244,7 +244,7 @@ else if(a=='lockb'){S.lock.budget=1;render();if(S.t<=280000)boom()}
 else if(a=='copy'){const t=tr(`Live Rescue – Nhóm 11: ${prot(S.info.name)} (${prot(S.info.school)}) – ${S.score}/80 điểm`);navigator.clipboard&&navigator.clipboard.writeText(t);b.textContent=tr('Đã sao chép')}
 else if(a=='again'){Object.assign(S,{step:0,lvl:'',pre:{},a:{},res:{},lock:{},r:{},score:0,t:0,od:128,sent:null});$('#od').textContent=128;score(0);render(true)}});
 // Dán link Web app của Google Apps Script vào giữa hai dấu nháy để lưu câu trả lời
-const SAVE_URL='';
+const SAVE_URL='https://script.google.com/macros/s/AKfycbxUOMhDWViQol52QRzq-t4MUxNEAHS5Dv4L0_M4-UA3mOW4v_FDA0xVHul2DCKrRvFxXw/exec';
 const GL=[
 ['CTR','Click-Through Rate','Tỷ lệ bấm xem: trong số người nhìn thấy quảng cáo, bao nhiêu phần trăm bấm vào.','Click-through rate: the share of people who saw the ad and clicked it.','CTR = clicks ÷ impressions × 100','1.000 người thấy, 30 người bấm → CTR 3%','1,000 views, 30 clicks → CTR 3%'],
 ['CPC','Cost Per Click','Chi phí mỗi lượt bấm: trung bình bạn trả bao nhiêu tiền cho một lần có người bấm.','The average amount you pay for one click.','CPC = ad spend ÷ clicks','Chi 100.000đ, được 50 lượt bấm → CPC 2.000đ','Spend 100,000₫, get 50 clicks → CPC 2,000₫'],
